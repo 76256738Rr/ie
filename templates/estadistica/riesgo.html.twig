@@ -1,0 +1,323 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %} — Análisis de riesgo{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .riesgo-icon-brand { color: #611223 !important; }
+        .riesgo-meta { font-size: .9rem; color: #6c7293; }
+        .riesgo-chart-box { position: relative; min-height: 280px; max-height: 340px; }
+        .riesgo-chart-box--wide { min-height: 300px; max-height: 380px; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="kt-subheader kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main">
+            <h3 class="kt-subheader__title"><i class="flaticon2-shield riesgo-icon-brand"></i> Análisis de riesgo institucional</h3>
+            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+            <a href="{{ path('estadistica_export_riesgo') }}" class="btn btn-sm btn-label-brand">Exportar CSV</a>
+            <a href="{{ path('estadistica_riesgo_ranking') }}" class="btn btn-sm btn-secondary">Ranking planteles</a>
+            <a href="{{ path('estadistica_dashboard') }}" class="btn btn-sm btn-secondary">Panel</a>
+        </div>
+    </div>
+
+    {% include 'layout/recortes/breadcrumb.html.twig' with {
+        crumbs: [
+            { label: 'Inicio', url: path('index') },
+            { label: 'Panel de análisis', url: path('estadistica_dashboard') },
+            { label: 'Análisis de riesgo', url: null }
+        ]
+    } %}
+
+    <div class="alert alert-light-info fade show kt-margin-b-20" role="alert">
+        <div class="alert-text">
+            Las ratios por factor usan el total de planteles como denominador; varias carencias pueden afectar al mismo plantel.
+            Use el <a href="{{ path('estadistica_riesgo_ranking') }}">ranking por plantel</a> para priorizar sedes con más banderas acumuladas.
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">Índice consolidado</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% if riesgo.indice is null %}
+                        <p class="text-muted">{{ riesgo.recomendaciones[0]|default('Sin datos suficientes.') }}</p>
+                    {% else %}
+                        <div class="kt-margin-b-20">
+                            {% if riesgo.nivel == 'bajo' %}
+                                <span class="kt-badge kt-badge--success kt-badge--inline kt-badge--pill kt-badge--rounded">{{ riesgo.etiqueta_nivel }}</span>
+                            {% elseif riesgo.nivel == 'medio' %}
+                                <span class="kt-badge kt-badge--warning kt-badge--inline kt-badge--pill kt-badge--rounded">{{ riesgo.etiqueta_nivel }}</span>
+                            {% elseif riesgo.nivel == 'alto' %}
+                                <span class="kt-badge kt-badge--danger kt-badge--inline kt-badge--pill kt-badge--rounded">{{ riesgo.etiqueta_nivel }}</span>
+                            {% else %}
+                                <span class="kt-badge kt-badge--metal kt-badge--inline kt-badge--pill kt-badge--rounded">{{ riesgo.etiqueta_nivel }}</span>
+                            {% endif %}
+                            <span class="kt-font-metal kt-font-xl kt-margin-l-10">{{ riesgo.indice }}</span>
+                            <span class="riesgo-meta">/ 100</span>
+                        </div>
+                        <p class="riesgo-meta kt-margin-b-10">Umbrales: &lt; 33 bajo · 33–65 medio · ≥ 66 alto.</p>
+                        <div class="progress" style="height: 26px;">
+                            {% set pct = riesgo.indice %}
+                            {% set barClass = riesgo.nivel == 'alto' ? 'bg-danger' : (riesgo.nivel == 'medio' ? 'bg-warning' : 'bg-success') %}
+                            <div class="progress-bar {{ barClass }}" role="progressbar" style="width: {{ pct }}%;" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">{{ pct }}%</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">Recomendaciones</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% if riesgo.recomendaciones is empty %}
+                        <p class="text-muted">Sin recomendaciones generadas.</p>
+                    {% else %}
+                        <ul class="kt-padding-t-10">
+                            {% for texto in riesgo.recomendaciones %}
+                                <li class="kt-margin-b-5">{{ texto }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if riesgo.indice is not null %}
+        {% set rcx = riesgo_charts %}
+        <div class="row">
+            <div class="col-12 kt-margin-b-15">
+                <h4 class="kt-font-metal"><i class="flaticon2-pie-chart riesgo-icon-brand"></i> Gráficas de riesgo</h4>
+                <p class="riesgo-meta kt-margin-b-0">Visualización de exposición relativa por factor y composición del índice consolidado.</p>
+            </div>
+            {% if rcx.radar.labels is not empty %}
+                <div class="col-lg-6 kt-margin-b-20">
+                    <div class="kt-portlet kt-portlet--height-fluid">
+                        <div class="kt-portlet__head">
+                            <div class="kt-portlet__head-label">
+                                <h3 class="kt-portlet__head-title">Radar de exposición</h3>
+                            </div>
+                        </div>
+                        <div class="kt-portlet__body">
+                            <div class="riesgo-chart-box">
+                                <canvas id="chartRiesgoRadar"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if rcx.gauge is not null %}
+                <div class="{{ rcx.radar.labels is not empty ? 'col-lg-6' : 'col-lg-12' }} kt-margin-b-20">
+                    <div class="kt-portlet kt-portlet--height-fluid">
+                        <div class="kt-portlet__head">
+                            <div class="kt-portlet__head-label">
+                                <h3 class="kt-portlet__head-title">Índice vs máximo referencial</h3>
+                            </div>
+                        </div>
+                        <div class="kt-portlet__body">
+                            <div class="riesgo-chart-box">
+                                <canvas id="chartRiesgoGauge"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if rcx.barras.labels is not empty %}
+                <div class="col-12 kt-margin-b-20">
+                    <div class="kt-portlet">
+                        <div class="kt-portlet__head">
+                            <div class="kt-portlet__head-label">
+                                <h3 class="kt-portlet__head-title">Barras por factor</h3>
+                            </div>
+                        </div>
+                        <div class="kt-portlet__body">
+                            <div class="riesgo-chart-box riesgo-chart-box--wide">
+                                <canvas id="chartRiesgoBarras"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-12 kt-margin-b-20">
+            <div class="kt-portlet">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">Factores considerados</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Factor</th>
+                                    <th>Descripción</th>
+                                    <th class="text-right">Exposición relativa</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in riesgo.factores %}
+                                    <tr>
+                                        <td>{{ f.tipo == 'proyecto' ? 'Proyecto' : 'Carencia' }}</td>
+                                        <td>{{ f.descripcion }}</td>
+                                        <td class="text-right">{% if f.ratio_pct is not null %}{{ f.ratio_pct }}%{% else %}—{% endif %}</td>
+                                        <td class="text-muted">{{ f.detalle }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="4" class="text-center text-muted">Sin factores cargados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 kt-margin-b-20">
+            <div class="kt-portlet">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">Metodología</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    <p>El índice resume la presión relativa sobre el sistema educativo en dos dimensiones:</p>
+                    <ul>
+                        <li><strong>Proyecto en planteles</strong> (peso 28&nbsp;%): proporción de planteles sin proyecto respecto al total.</li>
+                        <li><strong>Carencias de servicios</strong> (peso 72&nbsp;%): promedio de las ratios “plantel en situación de carencia / total de planteles”, una por cada vista estadística disponible.</li>
+                    </ul>
+                    <p class="text-muted kt-margin-t-10 mb-0">Las carencias pueden solaparse entre sí (un mismo plantel puede figurar en varias vistas); el índice es orientativo para priorización, no un conteo único de planteles “en riesgo extremo”.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {% if riesgo.indice is not null %}
+        <script src="{{ asset('js/vendor/chart.min.js','app') }}"></script>
+        <script>
+(function () {
+    var brand = '#611223';
+    var muted = '#e2e5ec';
+    var rc = {{ riesgo_charts|json_encode|raw }};
+    Chart.defaults.font.family = 'Poppins, Helvetica, sans-serif';
+
+    if (rc.radar && rc.radar.labels && rc.radar.labels.length && document.getElementById('chartRiesgoRadar')) {
+        new Chart(document.getElementById('chartRiesgoRadar'), {
+            type: 'radar',
+            data: {
+                labels: rc.radar.labels,
+                datasets: [{
+                    label: 'Exposición %',
+                    data: rc.radar.data,
+                    backgroundColor: 'rgba(174, 0, 85, 0.22)',
+                    borderColor: brand,
+                    pointBackgroundColor: brand,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { stepSize: 20 }
+                    }
+                },
+                plugins: {
+                    legend: { display: true, position: 'bottom' }
+                }
+            }
+        });
+    }
+    if (rc.gauge && document.getElementById('chartRiesgoGauge')) {
+        new Chart(document.getElementById('chartRiesgoGauge'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Índice de riesgo', 'Margen hasta 100'],
+                datasets: [{
+                    data: [rc.gauge.lleno, rc.gauge.vacio],
+                    backgroundColor: [brand, muted],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '58%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                var v = ctx.dataset.data[ctx.dataIndex];
+                                return ctx.label + ': ' + (typeof v === 'number' ? v.toFixed(1) : v);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    if (rc.barras && rc.barras.labels && rc.barras.labels.length && document.getElementById('chartRiesgoBarras')) {
+        new Chart(document.getElementById('chartRiesgoBarras'), {
+            type: 'bar',
+            data: {
+                labels: rc.barras.labels,
+                datasets: [{
+                    label: 'Exposición relativa (%)',
+                    data: rc.barras.data,
+                    backgroundColor: brand,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { callback: function (v) { return v + '%'; } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                return ctx.parsed.x != null ? ctx.parsed.x.toFixed(1) + '%' : '';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+})();
+        </script>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,232 @@
+{% set pfx = 'kt_dpe_' ~ tab_suffix|default(diagnostico_plantel.id) %}
+                <div class="row kt-margin-t-10">
+                    <div class="col-md-12">
+                        <b>Plantel:</b> {{ diagnostico_plantel.plantel.nombre }}
+                    </div>
+                </div>
+
+                <div class="kt-portlet kt-margin-t-40">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">
+                                Secciones
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="kt-portlet__body">
+                        <ul class="nav nav-pills" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#{{ pfx }}_1"><i
+                                            class="fa fa-school"></i> Infraestructura</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#{{ pfx }}_2"><i class="fa fa-bolt"></i>Servicios</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#{{ pfx }}_3"><i class="fa fa-book"></i>
+                                    Docentes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#{{ pfx }}_4"><i class="fa fa-users"></i>Alumn@s</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <div class="tab-pane active" id="{{ pfx }}_1" role="tabpanel">
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de aulas:</b> {{ diagnostico_plantel.numeroaulas }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionesAula }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumAulas() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de sanitarios:</b> {{ diagnostico_plantel.numerosanitarios }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionessanitarios }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumSanitarios() }}
+                                    </div>
+                                </div>
+
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de oficinas:</b> {{ diagnostico_plantel.numerooficinas }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionoficina }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumOficinas() }}
+                                    </div>
+                                </div>
+
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de bibliotecas:</b> {{ diagnostico_plantel.numerobibliotecas }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionesbliblioteca }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumBibliotecas() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de aulas de medios:</b> {{ diagnostico_plantel.numeroaulasmedios }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionaulamedios }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumAulamedios() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de patios:</b> {{ diagnostico_plantel.numeropatio }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionpatio }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumPatios() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de canchas:</b> {{ diagnostico_plantel.numerocanchasdeportivas }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicioncanchasdeportivas }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumCanchasDeportivas() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de bardas:</b> {{ diagnostico_plantel.numerobarda }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionbarda }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripNumBardas() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de laboratorios:</b> {{ diagnostico_plantel.numerolaboratorios is not null ? diagnostico_plantel.numerolaboratorios : '—' }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de aulas de cómputo:</b> {{ diagnostico_plantel.numaulascomputo is not null ? diagnostico_plantel.numaulascomputo : '—' }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación (aulas de cómputo):</b> {{ diagnostico_plantel.getDescripNumAulasComputo()|default('—') }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <b>Número de equipo de cómputo:</b> {{ diagnostico_plantel.numjequipocomputo is not null ? diagnostico_plantel.numjequipocomputo : '—' }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación (equipo de cómputo):</b> {{ diagnostico_plantel.getDescripNumEquipoComputo()|default('—') }}
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="tab-pane" id="{{ pfx }}_2" role="tabpanel">
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <label class="kt-checkbox kt-checkbox--success kt-checkbox--bold kt-checkbox--disabled">
+                                            <b>Agua potable:</b> {{ diagnostico_plantel.aguapotable ? 'Si' : 'No' }}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionagua }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripAguaPotables() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <label class="kt-checkbox kt-checkbox--success kt-checkbox--bold kt-checkbox--disabled">
+                                            <b>Drenaje:</b> {{ diagnostico_plantel.drenaje ? 'Si' : 'No' }}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondiciondrenaje }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripDrenaje() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <label class="kt-checkbox kt-checkbox--success kt-checkbox--bold kt-checkbox--disabled">
+                                            <b>Energía
+                                                Eléctrica:</b> {{ diagnostico_plantel.energiaelectrica ? 'Si' : 'No' }}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicionenergia }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripEnergiaelectrica() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <label class="kt-checkbox kt-checkbox--success kt-checkbox--bold kt-checkbox--disabled">
+                                            <b>Telefonía:</b> {{ diagnostico_plantel.telefono  ? 'Si' : 'No' }}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondiciontelefono }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripTelefonia() }}
+                                    </div>
+                                </div>
+                                <div class="row kt-margin-t-30">
+                                    <div class="col-md-3">
+                                        <label class="kt-checkbox kt-checkbox--success kt-checkbox--bold kt-checkbox--disabled">
+                                            <b>Internet:</b> {{ diagnostico_plantel.internet ? 'Si' : 'No' }}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <b>Condiciones:</b> {{ diagnostico_plantel.idcondicioninternet }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <b>Observación:</b> {{ diagnostico_plantel.getDescripInternet() }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane" id="{{ pfx }}_3" role="tabpanel">
+                                {{ include('condicion_docente_educativa/table.html.twig', { condicion_docente_table_id: pfx ~ '_cde' }) }}
+                            </div>
+                            <div class="tab-pane" id="{{ pfx }}_4" role="tabpanel">
+                                {{ include('condicion_educativa_alumnos/table.html.twig', { condicion_educativa_alumno_table_id: pfx ~ '_cea' }) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>

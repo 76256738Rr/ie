@@ -1,0 +1,58 @@
+<html>
+<head>
+<!--Inicio de scripts css-->
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('vendors/general/bootstrap-datepicker/dist/css/principal.css','template') }}"/>
+{% endblock %}
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <link rel=stylesheet type="text/css" href="css/principal.css">
+  <script src="https://developers.google.com/web/updates/2014/01/Web-apps-that-talk-Introduction-to-the-Speech-Synthesis-API" ></script>
+<!--Fin de scripts-->
+</head>
+<body>
+<!--Botón modal de asistente virtual-->
+<div class="contenedor-modal">
+  <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#miModal"><span class="glyphicon glyphicon-comment">Asistente Virtual</span></button>
+</div>
+<!--Fin botón modal de asistente virtual-->
+<div class="modal fade" id="miModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+      <!--Encabezado de modal-->
+        <h5 class="modal-title">{{ title| default('Asistente Virtual') }}</h5>
+        <!--FIn de Encabezado de modal-->
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <!--Inicio de cuerpo de Asistente Virtual-->
+      <div class="modal-body">
+        <div id='bodybox'>
+  <div id='chatborder'>
+    <p id="chatlog7" class="chatlog">&nbsp;</p>
+    <p id="chatlog6" class="chatlog">&nbsp;</p>
+    <p id="chatlog5" class="chatlog">&nbsp;</p>
+    <p id="chatlog4" class="chatlog">&nbsp;</p>
+    <p id="chatlog3" class="chatlog">&nbsp;</p>
+    <p id="chatlog2" class="chatlog">&nbsp;</p>
+    <p id="chatlog1" class="chatlog">&nbsp;</p>
+    <!--Ingreso de las consultas y placeholder de ayuda-->
+    <input type="text" name="chat" id="chatbox" placeholder="Escriba ayuda para ver comandos..." onfocus="placeHolder()">
+      <!--Fin de cuerpo de Asistente Virtual-->
+  </div>
+  <br>
+</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--Fin Asistente Virtual-->
+<!--Inicio de script js-->
+{% block javascripts %}
+    <script src="{{ asset('js/entity/principal.js','app') }}" type="text/javascript"></script>
+{% endblock %}
+      <!--Fin de script-->
+</body>
+</html>

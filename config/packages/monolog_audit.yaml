@@ -1,0 +1,8 @@
+monolog:
+    channels: ['audit']
+    handlers:
+        audit_file:
+            type: stream
+            path: '%kernel.logs_dir%/audit.log'
+            level: info
+            channels: ['audit']

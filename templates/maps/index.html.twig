@@ -1,0 +1,185 @@
+{% extends 'layout/base.html.twig' %}
+{% block title %} — Prodocente{% endblock %}
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('plugins/openlayer/css/ol.css','app') }}" type="text/css">
+    <style>
+        /* Página mapa: bajo cabecera fija + franja del menú (Inicio, Ubicación, …) */
+        .maps-page {
+            position: relative;
+            z-index: 0;
+            padding-top: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        @media (min-width: 1025px) {
+            .maps-page {
+                padding-top: 1rem;
+            }
+        }
+        /* Evita que el canvas de OpenLayers quede por encima del menú desplegable */
+        .maps-map-portlet {
+            position: relative;
+            z-index: 0;
+            isolation: isolate;
+        }
+        .maps-map-portlet .ol-viewport {
+            z-index: 0 !important;
+        }
+        /* Tamaño original del mapa OpenLayers */
+        .map {
+            height: 400px;
+            width: 100%;
+        }
+        .maps-map-portlet .kt-widget14 {
+            padding: 0;
+        }
+        .maps-form .select2-container {
+            width: 100% !important;
+        }
+            position: relative;
+            min-height: 320px;
+            max-height: 420px;
+            margin-top: 1.25rem;
+        }
+    </style>
+{% endblock %}
+{% block body %}
+<div class="maps-page">
+    <div class="kt-subheader   kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main">
+            <h3 class="kt-subheader__title">Mapa de planteles</h3>
+        </div>
+    </div>
+
+    {{ form_start(form,{'attr':{
+        'id': form_id|default('maps_form'),
+        'class': 'maps-form'
+    }}) }}
+        <div class="row align-items-end">
+            <div class="form-group col-md-3 kt-margin-b-10">
+                {{ form_label(form.estado) }}
+                {{ form_widget(form.estado) }}
+                {{ form_errors(form.estado) }}
+            </div>
+            <div class="form-group col-md-3 kt-margin-b-10">
+                {{ form_label(form.municipio) }}
+                {{ form_widget(form.municipio) }}
+                {{ form_errors(form.municipio) }}
+            </div>
+            <div class="form-group col-md-4 kt-margin-b-10">
+                {{ form_label(form.escuela) }}
+                {{ form_widget(form.escuela) }}
+                {{ form_errors(form.escuela) }}
+            </div>
+            <div class="form-group col-md-2 kt-margin-b-10">
+                <label class="d-block">&nbsp;</label>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-search"></i> Buscar</button>
+            </div>
+        </div>
+        <div class="row kt-margin-t-5">
+            <div class="col-12">
+                <h5 class="kt-margin-b-15">Prodocente <small class="text-muted font-weight-normal">(cursos activos; al elegir un curso solo se muestran planteles vinculados en curso_plantel)</small></h5>
+            </div>
+            <div class="form-group col-md-6 col-lg-4 kt-margin-b-10">
+                {{ form_row(form.curso_prodocente) }}
+            </div>
+        </div>
+        <div class="row kt-margin-t-5">
+            <div class="col-12">
+                <h5 class="kt-margin-b-15">Diagnóstico del plantel <small class="text-muted font-weight-normal">(opcional: se usa el diagnóstico más reciente del plantel para filtrar escuelas en el mapa)</small></h5>
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_numjequipocomputo) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_numaulascomputo) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_numerolaboratorios) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_aguapotable) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_drenaje) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_energiaelectrica) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_internet) }}
+            </div>
+            <div class="form-group col-lg col-md-4 col-sm-6 kt-margin-b-10">
+                {{ form_row(form.diag_telefono) }}
+            </div>
+        </div>
+    {{ form_end(form) }}
+
+    <div style="display: none;">
+        <div id="popup" title="Datos de la escuela"></div>
+    </div>
+
+    <div class="row kt-margin-t-20">
+        <div class="col-xl-12">
+            <div class="kt-portlet kt-portlet--height-fluid maps-map-portlet">
+                <div class="kt-widget14">
+                    <div id="map" class="map"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p>
+    <center>
+  <a class="btn btn-primary" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+    Ver Resumen de Estadisticas
+  </a>
+</p>
+</center>
+    <div class="collapse" id="collapseExample">
+  <div class="card card-body">
+
+    <div>
+    <label>Planteles sin Aulas: <span id="numero_aulas"></span></label>
+    <br>
+    <label>Planteles sin Aulas de medios: <span id="numero_aulas_medios"></span></label>
+    <br>
+    <label>Planteles sin bibliotecas: <span id="numero_bibliotecas"></span></label>
+    <br>
+    <label>Planteles sin canchas deportivas: <span id="numero_canchas_deportivas"></span></label>
+    <br>
+    <label>Planteles sin oficinas: <span id="numero_oficinas"></span></label>
+    <br>
+    <label>Planteles sin patio: <span id="numero_patio"></span></label>
+    <br>
+    <label>Planteles sin sanitarios: <span id="numero_sanitarios"></span></label>
+    <br>
+    <label>Planteles con proyectos: <span id="planteles_con_proyectos"></span></label>
+    <br>
+    <label>Planteles sin agua potable: <span id="planteles_sin_agua"></span></label>
+    <br>
+    <label>Planteles sin drenaje: <span id="planteles_sin_drenaje"></span></label>
+    <br>
+    <label>Planteles sin energia electrica: <span id="planteles_sin_energia"></span></label>
+    <br>
+    <label>Planteles sin internet: <span id="planteles_sin_internet"></span></label>
+    <br>
+    <label>Planteles sin telefono: <span id="planteles_sin_telefono"></span></label>
+    </div>
+
+    <div class="maps-resumen-chart-wrap">
+        <canvas id="maps_estadisticas_chart" aria-label="Gráfica de resumen de estadísticas"></canvas>
+    </div>
+
+  </div>
+</div>
+
+</div>
+{% endblock %}
+{% block javascripts %}
+    <script src="{{ asset('plugins/openlayer/js/ol.js','app') }}"></script>
+    <script src="{{ asset('js/vendor/chart.min.js','app') }}"></script>
+    <script src="{{ asset('js/maps/maps.js','app') }}" type="text/javascript"></script>
+    <script>
+        maps.init();
+    </script>
+{% endblock %}

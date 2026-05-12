@@ -1,0 +1,78 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %} — Ranking riesgo por plantel{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .riesgo-icon-brand { color: #611223 !important; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="kt-subheader kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main">
+            <h3 class="kt-subheader__title"><i class="flaticon2-list riesgo-icon-brand"></i> Ranking de riesgo por plantel</h3>
+            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+            <a href="{{ path('estadistica_export_ranking') }}" class="btn btn-sm btn-label-brand">Exportar CSV</a>
+            <a href="{{ path('estadistica_riesgo') }}" class="btn btn-sm btn-secondary">Análisis de riesgo</a>
+            <a href="{{ path('estadistica_dashboard') }}" class="btn btn-sm btn-secondary">Panel</a>
+        </div>
+    </div>
+
+    {% include 'layout/recortes/breadcrumb.html.twig' with {
+        crumbs: [
+            { label: 'Inicio', url: path('index') },
+            { label: 'Panel de análisis', url: path('estadistica_dashboard') },
+            { label: 'Análisis de riesgo', url: path('estadistica_riesgo') },
+            { label: 'Ranking por plantel', url: null }
+        ]
+    } %}
+
+    <div class="alert alert-light-info fade show" role="alert">
+        <div class="alert-text">
+            Cada punto suma si el plantel aparece en la vista de carencia correspondiente o si no está en <code>planteles_con_proyecto_view</code>.
+            Un mismo plantel puede acumular varios factores; no implica que todos sean simultáneos en campo.
+        </div>
+    </div>
+
+    <div class="kt-portlet">
+        <div class="kt-portlet__body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Planteles</th>
+                            <th class="text-center">Puntos</th>
+                            <th>Factores</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in ranking %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ row.nombre }}</td>
+                                <td class="text-center">
+                                    {% if row.puntos >= 5 %}
+                                        <span class="kt-badge kt-badge--danger kt-badge--inline">{{ row.puntos }}</span>
+                                    {% elseif row.puntos >= 3 %}
+                                        <span class="kt-badge kt-badge--warning kt-badge--inline">{{ row.puntos }}</span>
+                                    {% else %}
+                                        <span class="kt-badge kt-badge--success kt-badge--inline">{{ row.puntos }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><small class="text-muted">{{ row.factores|join(', ') }}</small></td>
+                                <td>
+                                    <a href="{{ path('plantel_show', { id: row.id }) }}" class="btn btn-sm btn-clean btn-icon-sm"><i class="la la-eye"></i></a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center text-muted">Sin datos de planteles.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

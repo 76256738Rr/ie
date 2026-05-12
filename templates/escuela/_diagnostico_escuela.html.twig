@@ -1,0 +1,32 @@
+{% if diagnosticos_escuela_grupos is empty %}
+    <div class="kt-portlet kt-portlet--height-fluid kt-margin-t-30">
+        <div class="kt-portlet__body">
+            <p class="text-muted kt-margin-b-0">No hay diagnósticos del plantel registrados para el plantel de esta escuela.</p>
+        </div>
+    </div>
+{% else %}
+    {% for grupo in diagnosticos_escuela_grupos %}
+        <div class="kt-portlet kt-portlet--height-fluid kt-margin-t-30">
+            <div class="kt-portlet__head">
+                <div class="kt-portlet__head-label">
+                    <h3 class="kt-portlet__head-title">
+                        Diagnóstico del plantel
+                        <small class="text-muted">— identificador {{ grupo.diagnostico.iddiagnosticoplantel }}, fecha {{ grupo.diagnostico.fecha|date('Y-m-d') }}</small>
+                    </h3>
+                </div>
+            </div>
+            <div class="kt-portlet__body">
+                <div class="kt-portlet kt-portlet--height-fluid">
+                    <div class="kt-widget14">
+                        {% include 'diagnostico_plantel/_detalle_visualizacion.html.twig' with {
+                            diagnostico_plantel: grupo.diagnostico,
+                            condicion_docente_educativas: grupo.docentes,
+                            condicion_educativa_alumnos: grupo.alumnos,
+                            tab_suffix: grupo.diagnostico.id
+                        } only %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endif %}

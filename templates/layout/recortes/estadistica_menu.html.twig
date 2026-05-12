@@ -1,0 +1,29 @@
+<li class="kt-menu__item kt-menu__item--submenu kt-menu__item--rel" data-ktmenu-submenu-toggle="click" aria-haspopup="true">
+    <a href="javascript:;" class="kt-menu__link kt-menu__toggle">
+        <span class="kt-menu__link-text" style="color: white !important;">
+            <i class="kt-menu__link-bullet flaticon-diagram"></i>Estadística
+        </span>
+    </a>
+    <div class="kt-menu__submenu kt-menu__submenu--classic kt-menu__submenu--left">
+        <ul class="kt-menu__subnav">
+            <li class="kt-menu__item" aria-haspopup="true">
+                <a href="{{ path('estadistica_dashboard') }}" class="kt-menu__link">
+                    <i class="kt-menu__link-icon flaticon2-line-chart"></i>
+                    <span class="kt-menu__link-text">Panel de análisis</span>
+                </a>
+            </li>
+            <li class="kt-menu__item" aria-haspopup="true">
+                <a href="{{ path('estadistica_riesgo') }}" class="kt-menu__link">
+                    <i class="kt-menu__link-icon flaticon2-shield"></i>
+                    <span class="kt-menu__link-text">Análisis de riesgo</span>
+                </a>
+            </li>
+            <li class="kt-menu__item" aria-haspopup="true">
+                <a href="{{ path('estadistica_riesgo_ranking') }}" class="kt-menu__link">
+                    <i class="kt-menu__link-icon flaticon2-list"></i>
+                    <span class="kt-menu__link-text">Ranking riesgo (planteles)</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</li>

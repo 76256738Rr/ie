@@ -1,0 +1,44 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %} — Inicio{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        /* Mapa inicio: visible sin depender de min() (compatibilidad) */
+        .home-inicio-mapa-wrap {
+            max-width: 560px;
+            margin: 0 auto;
+        }
+        .home-inicio-mapa {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 260px;
+            object-fit: contain;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="kt-subheader kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main">
+            <h3 class="kt-subheader__title">Inicio</h3>
+        </div>
+    </div>
+
+    {# Sin kt-portlet--height-fluid: ese estilo ocupa casi toda la altura de la ventana y empuja el mapa fuera de vista #}
+    <div class="kt-portlet">
+        <div class="kt-portlet__body kt-portlet__body--fit">
+            {% include 'asistente/principal.html.twig' %}
+        </div>
+    </div>
+
+    <div class="kt-portlet kt-margin-t-20">
+        <div class="kt-portlet__body text-center py-3 px-2">
+            <div class="home-inicio-mapa-wrap">
+                <img class="rounded-lg home-inicio-mapa" src="{{ asset('img/mapa.jpg','app') }}" alt="Mapa LEEN"/>
+            </div>
+        </div>
+    </div>
+{% endblock %}

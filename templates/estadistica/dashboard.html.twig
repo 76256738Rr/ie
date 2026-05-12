@@ -1,0 +1,422 @@
+{% extends 'layout/base.html.twig' %}
+
+{% block title %} — Panel de análisis{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .dashboard-icon-brand { color: #611223 !important; }
+        .dashboard-kpi .kt-font-metal { font-size: 2rem; font-weight: 600; }
+        .dashboard-kpi small { display: block; margin-top: .35rem; color: #6c7293; font-size: .85rem; }
+        .dashboard-kpi__icon { font-size: 1.85rem; color: #611223; line-height: 1; margin-right: .75rem; flex-shrink: 0; }
+        .dashboard-chart-wrap { position: relative; min-height: 260px; }
+        .dashboard-quick a { display: block; padding: .5rem 0; border-bottom: 1px dashed #ebedf2; }
+        .dashboard-quick a:last-child { border-bottom: 0; }
+        .dashboard-quick strong .dashboard-icon-brand { margin-right: .35rem; font-size: .95rem; vertical-align: middle; }
+        .dashboard-portlet-icon { font-size: 1.25rem; color: #611223; margin-right: .5rem; vertical-align: middle; }
+        .btn-dashboard-brand-outline { color: #611223 !important; border-color: #611223 !important; background: transparent; }
+        .btn-dashboard-brand-outline:hover { color: #fff !important; background: #611223 !important; border-color: #611223 !important; }
+        .riesgo-bar-bg { background: #ebedf2; border-radius: 4px; height: 28px; overflow: hidden; }
+        .riesgo-bar-fill { height: 100%; border-radius: 4px; transition: width .4s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: #fff; font-size: .85rem; font-weight: 600; }
+        .riesgo-bar-fill--bajo { background: #34bfa3; }
+        .riesgo-bar-fill--medio { background: #ffb822; color: #333 !important; }
+        .riesgo-bar-fill--alto { background: #611223; }
+        .riesgo-chart-mini { position: relative; min-height: 220px; max-height: 260px; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="kt-subheader kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main">
+            <h3 class="kt-subheader__title">Panel de análisis</h3>
+            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+            <span class="kt-subheader__desc text-muted">Indicadores consolidados para seguimiento y priorización</span>
+            <span class="kt-subheader__separator kt-subheader__separator--v kt-hidden-mobile"></span>
+            <div class="kt-subheader__toolbar kt-hidden-mobile">
+                <a href="{{ path('estadistica_export_dashboard') }}" class="btn btn-sm btn-label-brand" title="CSV para Excel">Exportar panel (CSV)</a>
+                <a href="{{ path('estadistica_export_riesgo') }}" class="btn btn-sm btn-secondary" title="CSV">Exportar riesgo (CSV)</a>
+                <a href="{{ path('estadistica_export_ranking') }}" class="btn btn-sm btn-secondary">Exportar ranking</a>
+            </div>
+        </div>
+    </div>
+
+    {% include 'layout/recortes/breadcrumb.html.twig' with {
+        crumbs: [
+            { label: 'Inicio', url: path('index') },
+            { label: 'Panel de análisis', url: null }
+        ]
+    } %}
+
+    {% set vistas_ok = charts_payload.vistas_sql_ok %}
+
+    <div class="row">
+        {% for fila in [
+            { k: 'planteles', nombre: 'Planteles registrados', ic: 'flaticon2-soft-icons' },
+            { k: 'escuelas', nombre: 'Escuelas registradas', ic: 'flaticon2-open-text-book' },
+            { k: 'planes_trabajo', nombre: 'Planes de trabajo', ic: 'flaticon2-writing' },
+            { k: 'rendiciones', nombre: 'Rendiciones de cuentas', ic: 'flaticon2-notepad' },
+            { k: 'control_gastos', nombre: 'Registros control de gastos', ic: 'flaticon2-chart' },
+            { k: 'diagnosticos', nombre: 'Diagnósticos de plantel', ic: 'flaticon2-graph-1' }
+        ] %}
+            <div class="col-md-6 col-xl-4 kt-margin-b-20 dashboard-kpi">
+                <div class="kt-portlet kt-portlet--height-fluid">
+                    <div class="kt-portlet__body kt-portlet__body--fluid">
+                        <div class="d-flex align-items-center">
+                            <i class="{{ fila.ic }} dashboard-kpi__icon"></i>
+                            <div>
+                                <span class="kt-font-metal">{{ attribute(kpis, fila.k) }}</span>
+                                <small>{{ fila.nombre }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if not vistas_ok %}
+        <div class="alert alert-light-warning fade show kt-margin-b-20" role="alert">
+            <div class="alert-icon"><i class="flaticon-warning dashboard-icon-brand"></i></div>
+            <div class="alert-text">
+                No se pudieron cargar las vistas estadísticas en base de datos (proyectos / carencias).
+                Los totales anteriores provienen del modelo interno. Comprueba que existan las vistas SQL usadas en el menú Estadística.
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-12 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--bordered-brand kt-portlet--height-fluid">
+                <div class="kt-portlet__head kt-portlet__head--noborder">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title"><i class="flaticon2-shield dashboard-portlet-icon"></i>Análisis de riesgo institucional</h3>
+                    </div>
+                    <div class="kt-portlet__head-toolbar">
+                        <a href="{{ path('estadistica_riesgo') }}" class="btn btn-sm btn-dashboard-brand-outline">Ver detalle y metodología</a>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% if riesgo.indice is null %}
+                        <p class="text-muted kt-margin-b-0">{{ riesgo.recomendaciones[0]|default('Sin datos suficientes para el índice de riesgo.') }}</p>
+                    {% else %}
+                        <div class="row align-items-center">
+                            <div class="col-md-3 kt-margin-b-15 kt-margin-b-md-0">
+                                {% if riesgo.nivel == 'bajo' %}
+                                    <span class="kt-badge kt-badge--success kt-badge--inline kt-badge--pill">{{ riesgo.etiqueta_nivel }}</span>
+                                {% elseif riesgo.nivel == 'medio' %}
+                                    <span class="kt-badge kt-badge--warning kt-badge--inline kt-badge--pill">{{ riesgo.etiqueta_nivel }}</span>
+                                {% else %}
+                                    <span class="kt-badge kt-badge--danger kt-badge--inline kt-badge--pill">{{ riesgo.etiqueta_nivel }}</span>
+                                {% endif %}
+                                <div class="kt-margin-t-10">
+                                    <span class="kt-font-metal" style="font-size: 2rem;">{{ riesgo.indice }}</span>
+                                    <span class="text-muted"> / 100</span>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="riesgo-bar-bg">
+                                    <div class="riesgo-bar-fill riesgo-bar-fill--{{ riesgo.nivel }}" style="width: {{ riesgo.indice }}%; min-width: 2.5rem;">{{ riesgo.indice }}</div>
+                                </div>
+                                <p class="text-muted kt-margin-t-10 kt-margin-b-10" style="font-size: .875rem;">
+                                    Combina proporción de planteles sin proyecto y el promedio de exposición por carencias de servicios (infraestructura).
+                                    La misma unidad puede figurar en varias vistas a la vez.
+                                    <a href="{{ path('estadistica_riesgo') }}">Ampliar gráficas</a>
+                                    · <a href="{{ path('estadistica_riesgo_ranking') }}">Ranking por plantel</a>
+                                </p>
+                                {% set rc = charts_payload.riesgoCharts %}
+                                {% if rc.radar.labels is not empty or rc.gauge is not null %}
+                                    <div class="row kt-margin-t-15">
+                                        {% if rc.radar.labels is not empty %}
+                                            <div class="col-md-7 kt-margin-b-15 kt-margin-b-md-0">
+                                                <p class="text-muted kt-margin-b-5" style="font-size: .8rem;"><strong>Perfil de exposición</strong> (% sobre total de planteles)</p>
+                                                <div class="riesgo-chart-mini">
+                                                    <canvas id="chartRiesgoRadarDash"></canvas>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if rc.gauge is not null %}
+                                            <div class="{{ rc.radar.labels is not empty ? 'col-md-5' : 'col-md-12' }}">
+                                                <p class="text-muted kt-margin-b-5" style="font-size: .8rem;"><strong>Índice vs máximo</strong> (100)</p>
+                                                <div class="riesgo-chart-mini">
+                                                    <canvas id="chartRiesgoGaugeDash"></canvas>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title"><i class="flaticon2-graph dashboard-portlet-icon"></i>Planteles: cobertura de proyecto</h3>
+                    </div>
+                    <div class="kt-portlet__head-toolbar">
+                        <a href="{{ path('estadistica_plantel_proyecto') }}" class="btn btn-sm btn-dashboard-brand-outline">Detalle</a>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% if plantel_proyecto.con is null %}
+                        <p class="text-muted kt-margin-t-10">Sin datos de vista <code>planteles_con_proyecto_view</code> / <code>total_planteles_view</code>.</p>
+                    {% else %}
+                        <div class="dashboard-chart-wrap">
+                            <canvas id="chartPlantelProyecto"></canvas>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title"><i class="flaticon2-graph-1 dashboard-portlet-icon"></i>Escuelas: cobertura de proyecto</h3>
+                    </div>
+                    <div class="kt-portlet__head-toolbar">
+                        <a href="{{ path('estadistica_escuela_proyectos') }}" class="btn btn-sm btn-dashboard-brand-outline">Detalle</a>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% if escuela_proyecto.con is null %}
+                        <p class="text-muted kt-margin-t-10">Sin datos de vista <code>escuelas_con_proyecto_view</code> / <code>total_escuelas_view</code>.</p>
+                    {% else %}
+                        <div class="dashboard-chart-wrap">
+                            <canvas id="chartEscuelaProyecto"></canvas>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title"><i class="flaticon2-sort dashboard-portlet-icon"></i>Priorización de carencias en planteles</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body">
+                    {% set carencias_con_datos = carencias|filter(c => c.total is not null) %}
+                    {% if carencias_con_datos is empty %}
+                        <p class="text-muted">Sin conteos por vista de carencias.</p>
+                    {% else %}
+                        <div class="dashboard-chart-wrap" style="min-height:300px;">
+                            <canvas id="chartCarencias"></canvas>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 kt-margin-b-20">
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title"><i class="flaticon2-fast-next dashboard-portlet-icon"></i>Enlaces rápidos</h3>
+                    </div>
+                </div>
+                <div class="kt-portlet__body dashboard-quick">
+                    <strong class="kt-font-primary"><i class="la la-folder-open dashboard-icon-brand"></i> General</strong>
+                    <a href="{{ path('plantel_index') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Planteles</a>
+                    <a href="{{ path('maps_index') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Mapa</a>
+                    <strong class="kt-font-primary kt-margin-t-15"><i class="la la-users dashboard-icon-brand"></i> Escuelas y proyectos</strong>
+                    <a href="{{ path('estadistica_plantel_proyecto') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Planteles con proyecto</a>
+                    <a href="{{ path('estadistica_escuela_proyectos') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Escuelas con proyecto</a>
+                    <strong class="kt-font-primary kt-margin-t-15"><i class="la la-shield dashboard-icon-brand"></i> Riesgo</strong>
+                    <a href="{{ path('estadistica_riesgo') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Análisis de riesgo</a>
+                    <a href="{{ path('estadistica_riesgo_ranking') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Ranking por plantel</a>
+                    <a href="{{ path('estadistica_export_dashboard') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Exportar panel (CSV)</a>
+                    <a href="{{ path('estadistica_export_riesgo') }}"><i class="la la-angle-right dashboard-icon-brand"></i> Exportar riesgo (CSV)</a>
+                    <strong class="kt-font-primary kt-margin-t-15"><i class="la la-exclamation-triangle dashboard-icon-brand"></i> Carencias en planteles</strong>
+                    {% for c in carencias %}
+                        <a href="{{ path(c.ruta) }}"><i class="la la-angle-right dashboard-icon-brand"></i> {{ c.label }}{% if c.total is not null %} <span class="text-muted">({{ c.total }})</span>{% endif %}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if riesgo_historico_serie is defined and riesgo_historico_serie|length > 0 %}
+        <div class="row">
+            <div class="col-12 kt-margin-b-20">
+                <div class="kt-portlet">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title"><i class="flaticon2-calendar dashboard-portlet-icon"></i>Últimos registros de índice de riesgo</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <p class="text-muted" style="font-size: .85rem;">Se guarda una línea al cargar el panel (archivo <code>var/riesgo_historico/series.jsonl</code>). Revise rotación en producción.</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Instante</th>
+                                        <th>Índice</th>
+                                        <th>Nivel</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for h in riesgo_historico_serie|reverse %}
+                                        <tr>
+                                            <td>{{ h.instante|default('—') }}</td>
+                                            <td>{{ h.indice is defined and h.indice is not null ? h.indice : '—' }}</td>
+                                            <td>{{ h.etiqueta_nivel|default(h.nivel|default('—')) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/vendor/chart.min.js','app') }}"></script>
+    <script>
+(function () {
+    var payload = {{ charts_payload|json_encode|raw }};
+    var brand = '#611223';
+    var muted = '#e2e5ec';
+
+    Chart.defaults.font.family = 'Poppins, Helvetica, sans-serif';
+    Chart.defaults.plugins.legend.position = 'bottom';
+
+    function donut(canvasId, con, sin) {
+        var ctx = document.getElementById(canvasId);
+        if (!ctx || con == null || sin == null) return;
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Con proyecto', 'Sin proyecto'],
+                datasets: [{
+                    data: [con, sin],
+                    backgroundColor: [brand, muted],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (item) {
+                                var v = item.dataset.data[item.dataIndex];
+                                var sum = con + sin;
+                                var pct = sum ? ((v / sum) * 100).toFixed(1) : '0';
+                                return item.label + ': ' + v + ' (' + pct + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    if (payload.plantelProyecto && payload.plantelProyecto.con != null && payload.plantelProyecto.sin != null) {
+        donut('chartPlantelProyecto', payload.plantelProyecto.con, payload.plantelProyecto.sin);
+    }
+    if (payload.escuelaProyecto && payload.escuelaProyecto.con != null && payload.escuelaProyecto.sin != null) {
+        donut('chartEscuelaProyecto', payload.escuelaProyecto.con, payload.escuelaProyecto.sin);
+    }
+
+    var caren = payload.carencias || [];
+    if (caren.length && document.getElementById('chartCarencias')) {
+        new Chart(document.getElementById('chartCarencias'), {
+            type: 'bar',
+            data: {
+                labels: caren.map(function (r) { return r.label; }),
+                datasets: [{
+                    label: 'Planteles',
+                    data: caren.map(function (r) { return r.total; }),
+                    backgroundColor: brand,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    var rc = payload.riesgoCharts || {};
+    if (rc.radar && rc.radar.labels && rc.radar.labels.length && document.getElementById('chartRiesgoRadarDash')) {
+        new Chart(document.getElementById('chartRiesgoRadarDash'), {
+            type: 'radar',
+            data: {
+                labels: rc.radar.labels,
+                datasets: [{
+                    label: 'Exposición %',
+                    data: rc.radar.data,
+                    backgroundColor: 'rgba(174, 0, 85, 0.22)',
+                    borderColor: brand,
+                    pointBackgroundColor: brand,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { stepSize: 25 }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+    if (rc.gauge && document.getElementById('chartRiesgoGaugeDash')) {
+        new Chart(document.getElementById('chartRiesgoGaugeDash'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Índice de riesgo', 'Margen hasta 100'],
+                datasets: [{
+                    data: [rc.gauge.lleno, rc.gauge.vacio],
+                    backgroundColor: [brand, muted],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                var v = ctx.dataset.data[ctx.dataIndex];
+                                return ctx.label + ': ' + (typeof v === 'number' ? v.toFixed(1) : v);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+})();
+    </script>
+{% endblock %}

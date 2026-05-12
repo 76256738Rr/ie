@@ -1,0 +1,8 @@
+<b>Nombre: </b>{{ plantel.nombre }}<br/>
+<b>Estado: </b>{{ plantel.estado }}<br/>
+<b>Municipio: </b>{{ plantel.municipio }}<br/>
+{% if id is not null %}
+<a href="{{path('plantrabajo_findby_plantel',{'id':id})}}">Ver Planes de Trabajo</a>
+<br>
+<a href="{{path('diagnostico_plantel_index',{'id':id})}}">Ver Diagnostico del Plantel</a>
+{% endif %}

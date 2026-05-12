@@ -1,0 +1,300 @@
+{{ form_start(form,{'attr':{
+    'id': form_id|default('diagnostico_plantel'),
+    'class': 'm-form m-form--state'
+}}) }}
+
+<div class="d-none">
+    {{ form_row(form.fecha) }}
+</div>
+
+<div class="kt-portlet kt-margin-t-40">
+    <div class="kt-portlet__head">
+        <div class="kt-portlet__head-label">
+            <h3 class="kt-portlet__head-title">
+                Secciones
+            </h3>
+        </div>
+    </div>
+
+    <div class="kt-portlet__body">
+        <ul class="nav nav-pills" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#kt_tabs_3_1"><i class="fa fa-school"></i> Infraestructura</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#kt_tabs_3_2"><i class="fa fa-bolt"></i>Servicios</a>
+            </li>
+            {% if condicion_docente_educativas is defined and condicion_educativa_alumnos is defined %}
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#kt_tabs_3_3"><i class="fa fa-book"></i> Docentes</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#kt_tabs_3_4"><i class="fa fa-users"></i>Alumn@s</a>
+            </li>
+            {% endif %}
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane active" id="kt_tabs_3_1" role="tabpanel">
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numeroaulas) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionesAula) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_aulas) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerosanitarios) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionessanitarios) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_sanitarios) }}
+                    </div>
+                </div>
+
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerooficinas) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionoficina) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_oficinas) }}
+                    </div>
+                </div>
+
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerobibliotecas) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionesbliblioteca) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_bibliotecas) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numeroaulasmedios) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionaulamedios) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_aulamedios) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numeropatio) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionpatio) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_patios) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerocanchasdeportivas) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicioncanchasdeportivas) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_canchas_deportivas) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerobarda) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionbarda) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_bardas) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numerolaboratorios) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numaulascomputo) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_aulas_computo) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        {{ form_row(form.numjequipocomputo) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_num_equipo_computo) }}
+                    </div>
+                </div>
+
+            </div>
+            <div class="tab-pane" id="kt_tabs_3_2" role="tabpanel">
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        <label class="kt-checkbox kt-checkbox--success">
+                            {{ form_widget(form.aguapotable) }} {{ form_label(form.aguapotable) }}
+                            <span></span>
+                        </label>
+                            {{ form_errors(form.aguapotable) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionagua) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_agua_potables) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        <label class="kt-checkbox kt-checkbox--success">
+                            {{ form_widget(form.drenaje) }} {{ form_label(form.drenaje) }}
+                            <span></span>
+                        </label>
+                        {{ form_errors(form.drenaje) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondiciondrenaje) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_drenaje) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        <label class="kt-checkbox kt-checkbox--success">
+                            {{ form_widget(form.energiaelectrica) }} {{ form_label(form.energiaelectrica) }}
+                            <span></span>
+                        </label>
+                        {{ form_errors(form.energiaelectrica) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicionenergia) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_energiaelectrica) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        <label class="kt-checkbox kt-checkbox--success">
+                            {{ form_widget(form.telefono) }} {{ form_label(form.telefono) }}
+                            <span></span>
+                        </label>
+                        {{ form_errors(form.telefono) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondiciontelefono) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_telefonia) }}
+                    </div>
+                </div>
+                <div class="row kt-margin-t-30">
+                    <div class="col-md-3">
+                        <label class="kt-checkbox kt-checkbox--success">
+                            {{ form_widget(form.internet) }} {{ form_label(form.internet) }}
+                            <span></span>
+                        </label>
+                        {{ form_errors(form.internet) }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form_row(form.idcondicioninternet) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.descrip_internet) }}
+                    </div>
+                </div>
+            </div>
+            {% if condicion_docente_educativas is defined and condicion_educativa_alumnos is defined %}
+            <div class="tab-pane" id="kt_tabs_3_3" role="tabpanel">
+                {{ include('condicion_docente_educativa/index.html.twig') }}
+            </div>
+            <div class="tab-pane" id="kt_tabs_3_4" role="tabpanel">
+                {{ include('condicion_educativa_alumnos/index.html.twig') }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<span id="nombre_archivo" class="d-none" aria-hidden="true"></span>
+
+<ul class="list-unstyled kt-margin-b-10">
+<li><a target="_blank" href="https://sep.gob.mx/dgticDatos/LEEN/diagnostico_c2.pdf">Descargar plantilla de "Diagnóstico del Plantel"</a></li>
+</ul>
+
+<p>
+  <a class="btn btn-primary" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+    Ver más información...
+  </a>
+</p>
+
+<div class="collapse" id="collapseExample">
+  <div class="card card-body">
+
+<p>A través del Formato de Diagnóstico, se reunirá y dispondrá de información sobre el estado y las condiciones del plantel, que permita determinar las necesidades por atender.</p>
+<ul>
+		  <li>Identificación del  personal docente que presta servicio en los centros de trabajo ubicados en el  plantel.</li>
+          <li>Número de alumnos  inscritos.</li>
+          <li>Inventario de  infraestructura básica: aulas, sanitarios, oficinas administrativas,  biblioteca, aula de medios, patio cívico, canchas deportivas, barda o cerco  perimetral.</li>
+          <li>Servicios con los que  cuenta: agua potable, drenaje, energía eléctrica, teléfono, internet.</li>
+	  </ul>
+        <p>La prioridad de atención a las necesidades puede definirse considerando los siguientes factores:</p>
+        <ol>
+          <li>Riesgos para la seguridad  de la comunidad escolar.</li>
+          <li>Afectación a las  actividades educativas.</li>
+          <li>Impacto negativo en el  medio ambiente.</li>
+          <li>Deterioro del aspecto y la  funcionalidad de los espacios educativos.</li>
+          <li>Agravamiento del deterioro  por falta de atención oportuna.</li>
+      </ol>
+<p>Fuente: <a target="_blank" href="https://sep.gob.mx/dgticDatos/LEEN/diagnostico.html"> <strong> S.E.P </strong></a> </p>
+  </div>
+</div>
+
+<ul class="list-inline pull-right kt-margin-t-20">
+    <li class="list-inline-item" style="display: none">
+        {{ form_row(form.file) }}
+    </li>
+
+
+    <li class="list-inline-item">
+        <button type="button" id="file_chooser" class="btn btn-info btn-sm m-tooltip" data-toggle="m-tooltip" data-skin="dark" data-placement="bottom" data-original-title="Cargar archivo">
+            <i class="fa fa-upload"></i>
+            Adjuntar PDF
+        </button>
+    </li>
+
+    <li class="list-inline-item">
+        <button class="btn btn-sm btn-primary mt-ladda-btn ladda-button" data-style="expand-right" type="submit">
+            <i class="flaticon-edit"></i>
+            <span class="ladda-label">{{ action |default('Guardar') }}</span>
+            <span class="ladda-spinner"></span>
+        </button>
+    </li>
+</ul>
+{{ form_errors(form) }}
+{{ form_rest(form) }}
+
+{{ form_end(form) }}

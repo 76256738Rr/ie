@@ -1,0 +1,53 @@
+{% extends 'layout/base.html.twig' %}
+{% block body %}
+    <div class="kt-subheader   kt-grid__item" id="kt_subheader">
+        <div class="kt-subheader__main"> 
+            <h3 class="kt-subheader__title">Planteles</h3>
+            {% block plantel_show_header %}
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+            {% endblock plantel_show_header %}
+             <a href="{{ path('plantel_index') }}" class="btn btn-label-primary btn-bold btn-icon-h kt-margin-l-10"  data-toggle="m-tooltip" data-skin="dark" data-placement="bottom" data-original-title="Regresar al listado de plantels">
+                    <i class="fa fa-reply"></i>
+                </a>
+        </div>
+        <div class="kt-subheader__toolbar">
+
+            <div class="kt-subheader__wrapper">
+               
+                        <!--begin::Nav-->
+                            <nav class="navbar navbar-expand-sm bg-light">
+                        <ul class="navbar-nav">
+                            <br> 
+                            <li class="nav-item">
+                                <a href="{{ path('plantel_show',{'id':plantel.id}) }}" class="kt-nav__link">
+                                    &nbsp &nbsp<i class="kt-nav__link-icon flaticon2-information"></i>
+                                    <span class="kt-nav__link-text">Detalles del plantel</span>
+                                </a>
+                            </li>   
+                            <li class="nav-item">
+                                <a href="{{ path('plantrabajo_findby_plantel',{'id':plantel.id}) }}" class="kt-nav__link">
+                                   &nbsp &nbsp<i class="kt-nav__link-icon flaticon2-analytics-2"></i>
+                                    <span class="kt-nav__link-text">Planes de Trabajo</span>
+                                </a>
+                                {% block plan_trabajo_suboptions %}
+                                {% endblock plan_trabajo_suboptions %}
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ path('diagnostico_plantel_index',{'id':plantel.id}) }}" class="kt-nav__link">
+                                   &nbsp &nbsp<i class="kt-nav__link-icon flaticon2-contract"></i>
+                                    <span class="kt-nav__link-text">Diagnóstico del plantel</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <!--end::Nav-->
+                    </div>
+                </div>
+            </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            {% block plantel_show_body %}
+            {% endblock plantel_show_body %}
+        </div>
+    </div>
+{% endblock %}

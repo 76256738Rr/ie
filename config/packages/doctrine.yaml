@@ -1,0 +1,34 @@
+doctrine:
+    dbal:
+        # default = IIE (leen). prodocente = cursos; DATABASE_PRODOCENTE_URL debe apuntar a una BD que exista
+        # (puede ser la misma que leen; ver .env.example y sql/prodocente_curso.sql).
+        default_connection: default
+        connections:
+            default:
+                url: '%env(resolve:DATABASE_URL)%'
+            prodocente:
+                url: '%env(resolve:DATABASE_PRODOCENTE_URL)%'
+    orm:
+        default_entity_manager: default
+        auto_generate_proxy_classes: true
+        entity_managers:
+            default:
+                connection: default
+                naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+                mappings:
+                    App:
+                        is_bundle: false
+                        type: annotation
+                        dir: '%kernel.project_dir%/src/Entity'
+                        prefix: 'App\Entity'
+                        alias: App
+            prodocente:
+                connection: prodocente
+                naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+                mappings:
+                    Prodocente:
+                        is_bundle: false
+                        type: annotation
+                        dir: '%kernel.project_dir%/src/Prodocente/Entity'
+                        prefix: 'Prodocente\Entity'
+                        alias: Prodocente
